@@ -8,6 +8,7 @@ from langchain_mistralai.chat_models import ChatMistralAI
 from langgraph.prebuilt import create_react_agent
 
 from src.data_loader import DataLoader
+from src.logger import MetricsTracker
 
 logger = logging.getLogger("chatbot")
 
@@ -15,6 +16,7 @@ class UnicornChatbot:
     def __init__(self, data_file: str):
         self.data_loader = DataLoader(data_file)
         self.chat_history = []
+        self.metrics = MetricsTracker()
         self.llm = self._setup_llm()
         self.agent_executor = self._setup_agent()
 
@@ -40,6 +42,7 @@ class UnicornChatbot:
             Useful for questions like 'What does X do?' or 'Tell me about X'.
             """
             logger.info(f"Tool call: lookup_company({name})")
+            self.metrics.log_tool_usage("lookup_company")
             details = self.data_loader.get_company_details(name)
             if not details:
                 return f"No information found for company '{name}'."
@@ -55,6 +58,7 @@ class UnicornChatbot:
                 location: The city or location (e.g., 'Bengaluru', 'Mumbai').
             """
             logger.info(f"Tool call: filter_companies(sector={sector}, location={location})")
+            self.metrics.log_tool_usage("filter_companies")
             companies = self.data_loader.filter_companies(sector, location)
             if not companies:
                 return "No companies found matching criteria."
@@ -64,6 +68,7 @@ class UnicornChatbot:
         def get_all_companies() -> str:
             """Returns a list of all known unicorn companies."""
             logger.info("Tool call: get_all_companies()")
+            self.metrics.log_tool_usage("get_all_companies")
             companies = self.data_loader.get_all_companies()
             return f"Available companies: {', '.join(companies)}"
 
@@ -97,6 +102,7 @@ class UnicornChatbot:
         if not sanitized_input:
             return "Please provide a valid query."
 
+        self.metrics.log_query()
         logger.info(f"User Query: {sanitized_input}")
 
         try:

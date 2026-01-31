@@ -34,6 +34,7 @@ def main():
             user_input = input("\nUser: ")
             if user_input.lower() in ["exit", "quit"]:
                 print("Goodbye!")
+                print(bot.metrics.get_summary())
                 break
             
             response = bot.process_query(user_input)
