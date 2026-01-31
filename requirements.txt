@@ -1,0 +1,6 @@
+langchain
+langchain-mistralai
+pandas
+faiss-cpu
+python-dotenv
+sentence-transformers
